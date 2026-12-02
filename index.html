@@ -1,0 +1,801 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <meta name="description"
+        content="AnoPrune: Training-Free Normality-Guided Token Pruning for Industrial Anomaly QA.">
+  <meta name="keywords" content="Industrial Anomaly Detection, Anomaly Question Answering, Token Pruning, Multimodal Large Language Models, Training-Free, Efficient Inference">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>AnoPrune: Training-Free Normality-Guided Token Pruning for Industrial Anomaly QA</title>
+
+  <link href="https://fonts.googleapis.com/css?family=Google+Sans|Noto+Sans|Castoro"
+        rel="stylesheet">
+
+  <link rel="stylesheet" href="./static/css/bulma.min.css">
+  <link rel="stylesheet" href="./static/css/bulma-carousel.min.css">
+  <link rel="stylesheet" href="./static/css/bulma-slider.min.css">
+  <link rel="stylesheet"
+        href="https://cdn.jsdelivr.net/gh/jpswalsh/academicons@1/css/academicons.min.css">
+  <link rel="stylesheet" href="./static/css/index.css">
+    <style>
+      .results-carousel .item,
+      .results-carousel .item img {
+        border: none !important;
+        box-shadow: none !important;
+        background: transparent !important;
+      }
+      .carousel {
+        position: relative;
+        width: 100%;
+      }
+
+      .carousel .item {
+        display: none;
+        width: 100%;
+      }
+
+      .carousel .item.is-active {
+        display: block;
+      }
+
+      .page-btn {
+        width: 42px;
+        height: 42px;
+        border-radius: 999px;
+        border: 1px solid #d9d9d9;
+        background: #ffffff;
+        color: #555;
+        font-size: 1rem;
+        cursor: pointer;
+        transition: all 0.25s ease;
+      }
+
+      .page-btn:hover {
+        background: #f3f6fb;
+        border-color: #bfcde0;
+      }
+
+      .page-btn.is-active {
+        background: #4a76d1;
+        color: #ffffff;
+        border-color: #4a76d1;
+        font-weight: 700;
+      }
+
+      .carousel-pagination {
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        gap: 14px;
+        margin-top: 22px;
+      }
+
+      .carousel-caption {
+        max-width: 900px;
+        margin: 0 auto;
+      }
+
+      .carousel-caption .caption-title {
+        margin-top: 12px;
+        font-weight: 700;
+        font-size: 1.05rem;
+      }
+
+      .carousel-caption .caption-text {
+        margin-top: 6px;
+        color: #444;
+        font-size: 0.98rem;
+      }
+
+      .carousel .item img {
+        display: block;
+        margin-left: auto;
+        margin-right: auto;
+        max-width: 100%;
+        max-height: 620px;
+        width: auto;
+        height: auto;
+        border-radius: 12px;
+      }
+
+      .carousel .item,
+      .carousel-caption,
+      .figure-block {
+        text-align: center;
+      }
+
+      .results-carousel .item {
+        margin: 0;
+      }
+
+      .figure-block img {
+        display: block;
+        margin-left: auto;
+        margin-right: auto;
+      }
+
+      .figure-block .fig-caption {
+        font-weight: 600;
+        margin: 8px auto 0;
+        max-width: 860px;
+      }
+
+      .teaser-img {
+        display: block;
+        margin-left: auto;
+        margin-right: auto;
+        width: 42%;
+        max-width: 520px;
+        height: auto;
+      }
+
+      .teaser-caption {
+        font-weight: 600;
+        text-align: center;
+        margin: 12px auto 0 auto;
+        width: 60%;
+      }
+
+      .inline-fig {
+        display: block;
+        margin-left: auto;
+        margin-right: auto;
+        max-width: 70%;
+        height: auto;
+      }
+
+      @media screen and (max-width: 768px) {
+        .teaser-img { width: 92%; max-width: none; }
+        .teaser-caption { width: 92%; }
+        .inline-fig { max-width: 100%; }
+        .carousel .item img { border-radius: 8px; }
+      }
+
+      .logo-bar {
+        align-items: center;
+        display: flex;
+        flex-wrap: wrap;
+        gap: 16px 44px;
+        justify-content: center;
+        margin: 0 auto 30px;
+      }
+
+      .logo-bar img {
+        display: block;
+        width: auto;
+      }
+
+      .logo-lockup {
+        align-items: center;
+        display: inline-flex;
+        gap: 10px;
+      }
+
+      .logo-text {
+        font-family: 'Google Sans', sans-serif;
+        font-size: 1.08rem;
+        font-weight: 700;
+        letter-spacing: -0.01em;
+        white-space: nowrap;
+        color: #243a7c;
+      }
+
+      .logo-aim img {
+        height: 40px;
+      }
+
+      .logo-skku {
+        height: 42px;
+      }
+
+      .logo-samsung {
+        height: 26px;
+      }
+
+      @media screen and (max-width: 768px) {
+        .logo-bar { gap: 14px 24px; margin-bottom: 24px; }
+        .logo-aim img { height: 32px; }
+        .logo-skku { height: 34px; }
+        .logo-samsung { height: 21px; }
+        .logo-text { font-size: 0.92rem; }
+      }
+
+      .author-name {
+        color: hsl(204, 86%, 53%);
+      }
+
+      .soon-btn {
+        cursor: not-allowed !important;
+        opacity: 0.88;
+      }
+
+      .soon-btn small {
+        background: rgba(255, 255, 255, 0.18);
+        border-radius: 999px;
+        font-size: 0.64rem;
+        font-weight: 700;
+        letter-spacing: 0.06em;
+        margin-left: 8px;
+        padding: 2px 7px;
+        text-transform: uppercase;
+      }
+
+      .bibtex {
+        background: #f5f6f8;
+        border: 1px solid #e3e6ea;
+        border-radius: 14px;
+        margin: 12px 0 0;
+        max-width: 900px;
+        overflow: hidden;
+      }
+
+      .bibtex-bar {
+        align-items: center;
+        border-bottom: 1px solid #e3e6ea;
+        display: flex;
+        justify-content: space-between;
+        padding: 10px 18px;
+      }
+
+      .bibtex-label {
+        color: #454c55;
+        font-size: 0.82rem;
+        font-weight: 700;
+        letter-spacing: 0.06em;
+        text-transform: uppercase;
+      }
+
+      .soon-pill {
+        background: #e6e9f3;
+        border-radius: 999px;
+        color: #243a7c;
+        font-size: 0.72rem;
+        font-weight: 700;
+        letter-spacing: 0.06em;
+        padding: 3px 10px;
+        text-transform: uppercase;
+      }
+
+      .bibtex-body {
+        background: transparent;
+        color: #6b737d;
+        font-family: "SF Mono", "JetBrains Mono", Menlo, Consolas, monospace;
+        font-size: 0.88rem;
+        line-height: 1.6;
+        margin: 0;
+        overflow-x: auto;
+        padding: 22px 18px;
+        white-space: pre-wrap;
+      }
+
+      .highlight-box {
+        background: #f3f6fb;
+        border-left: 4px solid #4a76d1;
+        border-radius: 8px;
+        padding: 14px 18px;
+        margin: 18px 0;
+      }
+    </style>
+
+  <link rel="icon" type="image/svg+xml" href="./static/images/favicon.svg">
+
+  <script src="https://ajax.googleapis.com/ajax/libs/jquery/3.5.1/jquery.min.js"></script>
+  <script defer src="./static/js/fontawesome.all.min.js"></script>
+  <script src="./static/js/bulma-slider.min.js"></script>
+  <script src="./static/js/index.js"></script>
+</head>
+<body>
+
+
+<section class="hero">
+  <div class="hero-body">
+    <div class="container is-max-desktop">
+      <div class="columns is-centered">
+        <div class="column has-text-centered">
+          <div class="logo-bar" aria-label="Participating institutions">
+            <span class="logo-lockup logo-aim">
+              <img src="./static/images/logos/aim-lab-mark.png" alt="">
+              <span class="logo-text">AIM Lab</span>
+            </span>
+            <img class="logo-skku" src="./static/images/logos/skku-signature-horizontal-color.svg" alt="Sungkyunkwan University">
+            <img class="logo-samsung" src="./static/images/logos/samsung-wordmark.svg" alt="Samsung Electronics">
+          </div>
+          <h1 class="title is-1 publication-title">AnoPrune: Training-Free Normality-Guided Token Pruning for Industrial Anomaly QA</h1>
+          <div class="is-size-5 publication-authors">
+            <span class="author-block">
+              <span class="author-name">Soohwan So</span><sup>1,2</sup>,
+            </span>
+            <span class="author-block">
+              <span class="author-name">Hongyeob Kim</span><sup>2</sup>,
+            </span>
+            <span class="author-block">
+              <span class="author-name">Inpyo Song</span><sup>3</sup>,
+            </span>
+            <br>
+            <span class="author-block">
+              <span class="author-name">Jangwon Lee</span><sup>3</sup>,
+            </span>
+            <span class="author-block">
+              <a href="https://www.csehong.com/" target="_blank">Sungeun Hong</a><sup>2,3</sup>
+            </span>
+          </div>
+
+        <br>
+          <div class="is-size-5 publication-authors">
+            <span class="author-block"><sup>1</sup>Global Technology Research, Samsung Electronics</span>
+            <br>
+            <span class="author-block"><sup>2</sup>Department of Applied Artificial Intelligence, Sungkyunkwan University</span>
+            <br>
+            <span class="author-block"><sup>3</sup>Department of Immersive Media Engineering, Sungkyunkwan University</span>
+          </div>
+
+          <div class="column has-text-centered">
+            <div class="publication-links">
+              <!-- Paper (coming soon) -->
+              <span class="link-block">
+                <button type="button" disabled aria-label="Paper, coming soon"
+                   class="button is-normal is-rounded is-dark soon-btn">
+                  <span class="icon">
+                      <i class="fas fa-file-pdf"></i>
+                  </span>
+                  <span>Paper</span>
+                  <small>Soon</small>
+                </button>
+              </span>
+              <!-- Code (coming soon) -->
+              <span class="link-block">
+                <button type="button" disabled aria-label="Code, coming soon"
+                   class="button is-normal is-rounded is-dark soon-btn">
+                  <span class="icon">
+                    <i class="fab fa-github"></i>
+                  </span>
+                  <span>Code</span>
+                  <small>Soon</small>
+                </button>
+              </span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+
+
+<!-- Concept Figure Section -->
+<div class="has-text-centered" style="margin-bottom: 32px;">
+  <img src="./static/images/fig1_teaser.png" class="teaser-img">
+  <div class="teaser-caption">
+    Anomaly QA paradigms. (a) Training-based methods fine-tune MLLMs on anomaly data.
+    (b) Evidence-augmented methods keep MLLMs frozen and extend their input with expert-detector outputs.
+    (c) AnoPrune keeps MLLMs frozen and shortens the input by retaining query tokens that deviate most from a normal memory.
+  </div>
+</div>
+
+
+
+<section class="section py-3" style="margin-top: 28px;">
+  <div class="container is-max-desktop">
+    <!-- Abstract. -->
+    <div class="columns is-centered has-text-centered">
+      <div class="column is-four-fifths">
+        <h2 class="title is-3" style="display: flex; align-items: center; justify-content: center; gap: 0px;">
+          <img src="./static/images/Blue.gif" style="height: 3em;">
+          <span>Abstract</span>
+        </h2>
+        <div class="content has-text-justified">
+          <p>
+            Multimodal large language models (MLLMs) enable flexible industrial anomaly question answering through their general reasoning.
+            However, subtle defects challenge their performance.
+            Existing approaches therefore either fine-tune MLLMs on anomaly-specific data or augment frozen models with detector-generated evidence.
+            Retraining is costly as products change, while additional evidence further lengthens inputs already dominated by thousands of visual tokens.
+          </p>
+          <p>
+            We take the opposite direction: rather than adding to the input, we remove what is merely normal.
+            We propose <b>AnoPrune</b>, a training-free token pruning method that keeps the query-image tokens deviating most from a memory of normal features.
+            The memory decides which tokens remain but is never added to the input.
+            Generic token compression methods judge tokens only from the input itself and often discard small defects.
+            Our method instead rests on the intuition that a defect is defined not by how much it stands out, but by how far it departs from normal appearance.
+            On MMAD with Qwen2.5-VL-7B, AnoPrune keeps only <b>13.4%</b> of the visual tokens and runs <b>1.64&times;</b> faster.
+            It still outperforms the full input and the evaluated evidence-augmented systems.
+            These gains are consistent across four frozen MLLMs, raising average accuracy by <b>2.4 to 4.8</b> points.
+          </p>
+        </div>
+      </div>
+    </div>
+    <!--/ Abstract. -->
+  </div>
+</section>
+
+
+<!-- Introduction Section -->
+<section class="section">
+  <div class="container is-max-desktop">
+    <h2 class="title is-3" style="display: flex; align-items: center; justify-content: center; gap: 16px;">
+      <img src="./static/images/shelving.png" style="height: 2em;">
+      <span>Introduction</span>
+    </h2>
+
+    <div class="content has-text-justified">
+      <p>
+        Industrial anomaly detection traditionally produces an anomaly score or map per image, but inspectors also need the type, location, and effect of a defect.
+        MLLMs can describe them in natural language, enabling industrial anomaly question answering (QA).
+        Deployment adds two constraints: per-product retraining is costly because inspection spans hundreds of frequently changing products, and inspection requires low latency, yet the query and reference images produce thousands of visual tokens that dominate the prompt.
+      </p>
+      <p>
+        We argue for the opposite approach to existing training-based and evidence-augmented methods: reduce the visual input instead of modifying the model or extending its input.
+        Even for a defective product, most visual tokens depict normal structure that the reference image already shows, so pruning them shortens the input without retraining.
+        The core difficulty is that the answer may depend on a few tokens covering a small defect, and their location is unknown before pruning.
+        Generic pruning methods preserve the dominant content of the image, which on a mostly normal product is normal structure, so they tend to discard the very evidence that anomaly questions require.
+      </p>
+    </div>
+
+    <div class="has-text-centered figure-block" style="margin-top: 24px;">
+      <img src="./static/images/fig2_key_finding.png" class="inline-fig">
+      <div class="fig-caption">
+        Defect tokens (covering the ground-truth defect) on MMAD with Qwen2.5-VL-7B.
+        (a) Per-image median rank of defect tokens by each token selector. Generic selectors seldom rank them above the cutoff, so most are pruned.
+        (b) Share of tiny-defect images (&le;1% of tokens) with no defect token kept. Generic selectors often keep none, unlike AnoPrune.
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Method Section -->
+<section class="section">
+  <div class="container is-max-desktop">
+    <h2 class="title is-3" style="display: flex; align-items: center; justify-content: center; gap: 8px;">
+      <img src="./static/images/Conversation.gif" style="height: 3em;">
+      <span>Method</span>
+    </h2>
+
+    <div class="has-text-centered figure-block" style="margin-bottom: 24px;">
+      <img src="./static/images/fig3_overview.png" style="max-width:100%; height:auto;">
+      <div class="fig-caption" style="max-width: none;">
+        Overview of AnoPrune. A normal memory built offline decides which query tokens to keep; it is never added to the LLM input.
+      </div>
+    </div>
+
+  <div class="content has-text-justified">
+    <p>
+      AnoPrune shortens the visual input of a frozen MLLM while keeping the evidence a question depends on.
+      A query token is kept when its feature deviates from an offline memory of normal features.
+      Pruning acts once, after the vision encoder and before the language model; no parameter of the MLLM is updated and no pruning module is learned.
+      It needs only normal images of each product, which are far easier to collect than defective ones.
+    </p>
+    <ul>
+      <li><b>Offline normal memory.</b> For each product category, patch features from an intermediate block of the frozen vision encoder are collected over the normal training images and reduced by a greedy coreset. The memory serves as the standard for what normal looks like and is used only for selection.</li>
+      <li><b>Normality-guided query token selection.</b> Each query token is scored by its discrepancy from the normal memory, rescaled by a bounded similarity weight to the reference image in the prompt, and the top-scoring tokens are kept. Discrepancy remains the primary criterion.</li>
+      <li><b>Adaptive retention.</b> The retention ratio is set per image from the spatial coherence (Moran's <i>I</i>) of the discrepancy map, rising from 5% to 25% between two anchors calibrated on normal images. Coherent deviations receive a larger budget.</li>
+      <li><b>Uniform normal-reference pruning and spatial cue.</b> The reference image is pruned at the same ratio on a uniform grid, and a one-sentence spatial cue stating where the most deviating tokens lie is inserted between the query image and the question.</li>
+    </ul>
+  </div>
+  </div>
+</section>
+
+<!-- Main Results Section -->
+<section class="section">
+  <div class="container is-max-desktop">
+    <h2 class="title is-3" style="display: flex; align-items: center; justify-content: center; gap: 8px;">
+      <img src="./static/images/Davsan.gif" style="height: 4em;">
+      <span>Experimental Results</span>
+    </h2>
+
+    <div class="content has-text-justified">
+      <p>
+        AnoPrune outperforms the full input and the evaluated evidence-augmented systems on MMAD while keeping only a fraction of the visual tokens.
+        The gains hold across four frozen MLLMs from two model families, and at every budget only normality-guided selection exceeds the full input.
+      </p>
+    </div>
+
+    <div class="carousel results-carousel" data-group="results" style="margin-top: 24px;">
+      <div class="item has-text-centered is-active">
+        <img src="./static/images/table1_main.png">
+        <div class="carousel-caption">
+          <p class="caption-title">Accuracy and Efficiency on MMAD (Qwen2.5-VL-7B)</p>
+          <p class="caption-text">
+            📌 With <b>13.4%</b> of the visual tokens, AnoPrune raises Avg from <b>66.41</b> to <b>68.93</b> and runs <b>1.64&times;</b> faster end to end, exceeding the full input and the evidence-augmented systems (MMAD PatchCore-BBox, EAGLE), which lengthen the input and run slower.
+          </p>
+        </div>
+      </div>
+
+      <div class="item has-text-centered">
+        <img src="./static/images/table2_backbones.png">
+        <div class="carousel-caption">
+          <p class="caption-title">Four Frozen Backbones</p>
+          <p class="caption-text">
+            ✨ Applied unchanged to Qwen2.5-VL-3B and two InternVL3 models with a different vision encoder, rebuilding only the normal memory and the two anchors, AnoPrune improves Avg by <b>2.4 to 4.8</b> points on all four backbones with fewer visual tokens, lower latency, and fewer FLOPs.
+          </p>
+        </div>
+      </div>
+
+      <div class="item has-text-centered">
+        <img src="./static/images/table3_selectors.png">
+        <div class="carousel-caption">
+          <p class="caption-title">Selection Criteria at the Same Budget</p>
+          <p class="caption-text">
+            🚀 Keeping the same number of tokens per image, only normality-guided selection exceeds the full input at every retention ratio. It keeps <b>81.4%</b> of the defect-overlapping tokens while generic selectors keep fewer than half, and misses tiny defects entirely on only <b>1.8%</b> of images.
+          </p>
+        </div>
+      </div>
+    </div>
+
+    <div class="carousel-pagination" data-group="results">
+      <button class="page-btn is-active" data-index="0">1</button>
+      <button class="page-btn" data-index="1">2</button>
+      <button class="page-btn" data-index="2">3</button>
+    </div>
+
+    <div class="content has-text-justified" style="margin-top: 40px;">
+      <p>
+        <strong>Analysis.</strong>
+        The advantage of normality-guided selection is largest for small defects, and the MLLM's answer depends on the few defect tokens rather than on the rest.
+        Each component of the method contributes, adaptive retention reaches the accuracy of larger fixed budgets with fewer tokens, and simply adding more reference images to the full input does not reach AnoPrune.
+      </p>
+    </div>
+
+    <div class="carousel analysis-carousel" data-group="analysis" style="margin-top: 24px;">
+      <div class="item has-text-centered is-active">
+        <img src="./static/images/fig4_defect_size.png">
+        <div class="carousel-caption">
+          <p class="caption-title">Defect Tokens Kept by Defect Size</p>
+          <p class="caption-text">
+            🔍 At the same budget, (a) recall of defect tokens by defect area and (b) complete-miss rate on tiny defects. For defects covering at most 1% of the query tokens, AnoPrune misses the defect entirely on <b>1.8%</b> of images, against <b>21.0%</b> for ZOO-Prune, the strongest generic selector.
+          </p>
+        </div>
+      </div>
+
+      <div class="item has-text-centered">
+        <img src="./static/images/table4_occlusion.png" style="max-width: min(100%, 560px);">
+        <div class="carousel-caption">
+          <p class="caption-title">Token Removal on Anomalous Images</p>
+          <p class="caption-text">
+            🧩 Removing the defect tokens from the full input lowers Avg by <b>13.96</b>, whereas removing as many non-defect tokens changes it by only <b>0.09</b>. The defect tokens matter because the answer depends on them, not on the rest.
+          </p>
+        </div>
+      </div>
+
+      <div class="item has-text-centered">
+        <img src="./static/images/table5_components.png" style="max-width: min(100%, 560px);">
+        <div class="carousel-caption">
+          <p class="caption-title">Component Ablation</p>
+          <p class="caption-text">
+            ⚙️ Keeping the tokens least similar to the reference image falls below the full input, whereas ranking them by discrepancy from the normal memory exceeds it. Reference pruning cuts the visual tokens from 56.7% to 13.4% without lowering Avg, and the spatial cue raises Avg from 67.33 to <b>68.93</b>, mainly through defect localization.
+          </p>
+        </div>
+      </div>
+
+      <div class="item has-text-centered">
+        <img src="./static/images/fig6_adaptive.png" style="max-width: min(100%, 640px);">
+        <div class="carousel-caption">
+          <p class="caption-title">Fixed vs. Adaptive Retention</p>
+          <p class="caption-text">
+            📈 Adaptive retention keeps <b>13.4%</b> of the tokens on average and matches the accuracy of the 20% and 25% fixed ratios, which keep about 1.5 and 1.9 times as many tokens. Its value lies in reaching this point without choosing a ratio in advance.
+          </p>
+        </div>
+      </div>
+
+      <div class="item has-text-centered">
+        <img src="./static/images/table6_fewshot.png" style="max-width: min(100%, 600px);">
+        <div class="carousel-caption">
+          <p class="caption-title">Adding Reference Images to the Full Input</p>
+          <p class="caption-text">
+            ⚖️ Giving the full input up to eight normal references grows its end-to-end time almost linearly, to <b>4.4&times;</b>, while Avg stays at the level of the single-reference input. More references in the input do not reach AnoPrune, which uses normal images only to select tokens.
+          </p>
+        </div>
+      </div>
+    </div>
+
+    <div class="carousel-pagination" data-group="analysis">
+      <button class="page-btn is-active" data-index="0">1</button>
+      <button class="page-btn" data-index="1">2</button>
+      <button class="page-btn" data-index="2">3</button>
+      <button class="page-btn" data-index="3">4</button>
+      <button class="page-btn" data-index="4">5</button>
+    </div>
+  </div>
+</section>
+
+<!-- Qualitative Comparison Section -->
+<section class="section">
+  <div class="container is-max-desktop">
+    <h2 class="title is-3" style="display: flex; align-items: center; justify-content: center; gap: 8px;">
+      <img src="./static/images/Pencil.gif" style="height: 3em;">
+      <span>Qualitative Results</span>
+    </h2>
+
+    <div class="content has-text-justified">
+      <p>
+        We compare the tokens kept by generic selectors and by AnoPrune at the same budget on the four source datasets of MMAD.
+        Generic selectors spend most of their tokens on the dominant content of the image, which on a mostly normal product rarely includes the defect.
+        AnoPrune also keeps the defect, even when it covers only a few tokens.
+        Dropped tokens are faded, the ground-truth defect is outlined in red, and blue boxes mark the zoom-in regions.
+      </p>
+    </div>
+
+    <div class="carousel qualitative-carousel-1" data-group="qual1" style="margin-top: 24px;">
+      <div class="item has-text-centered is-active">
+        <img src="./static/images/fig5_qualitative.png">
+        <div class="carousel-caption">
+          <p class="caption-title">VisionZip vs. ZOO-Prune vs. AnoPrune</p>
+          <p class="caption-text">
+            🖼️ Tokens kept at a fixed ratio of 13.4% on MMAD with Qwen2.5-VL-7B. All three selectors spend most of their tokens away from the defect, but only AnoPrune also keeps it.
+          </p>
+        </div>
+      </div>
+
+      <div class="item has-text-centered">
+        <img src="./static/images/qual_mvtecad.png">
+        <div class="carousel-caption">
+          <p class="caption-title">MVTec AD</p>
+          <p class="caption-text">
+            🔩 Every selector keeps the same number of query tokens per image, set by the retention ratio of AnoPrune. The fraction below each selector is the number of defect tokens it keeps out of all defect tokens.
+          </p>
+        </div>
+      </div>
+
+      <div class="item has-text-centered">
+        <img src="./static/images/qual_visa.png">
+        <div class="carousel-caption">
+          <p class="caption-title">VisA</p>
+          <p class="caption-text">
+            🔌 On the PCB2, fryum, candle, and capsule products of VisA, the generic selectors spend their tokens on circuit components and the background and keep almost none of the small defect tokens, while AnoPrune keeps all of them.
+          </p>
+        </div>
+      </div>
+
+      <div class="item has-text-centered">
+        <img src="./static/images/qual_loco.png">
+        <div class="carousel-caption">
+          <p class="caption-title">MVTec LOCO</p>
+          <p class="caption-text">
+            📦 On MVTec LOCO, AnoPrune keeps the defect tokens from a misplaced pushpin to the empty neck of an underfilled juice bottle, a logical anomaly, where the generic selectors keep only 14 of the 48 defect tokens.
+          </p>
+        </div>
+      </div>
+
+      <div class="item has-text-centered">
+        <img src="./static/images/qual_goodsad.png">
+        <div class="carousel-caption">
+          <p class="caption-title">GoodsAD</p>
+          <p class="caption-text">
+            🛒 On the retail products of GoodsAD, printed labels and the shelf background draw the tokens of the generic selectors, which keep at most one defect token per image, while AnoPrune keeps all of them.
+          </p>
+        </div>
+      </div>
+    </div>
+
+    <div class="carousel-pagination" data-group="qual1">
+      <button class="page-btn is-active" data-index="0">1</button>
+      <button class="page-btn" data-index="1">2</button>
+      <button class="page-btn" data-index="2">3</button>
+      <button class="page-btn" data-index="3">4</button>
+      <button class="page-btn" data-index="4">5</button>
+    </div>
+
+    <div class="content has-text-justified" style="margin-top: 40px;">
+      <p>
+        We also show how adaptive retention responds to defect size, and where our method fails.
+        Small, medium, and large defects of the same product receive increasing budgets, from 5&ndash;6% to 14&ndash;17% and then the 25% cap, and AnoPrune keeps over 90% of the defect tokens in each image.
+        Complete misses of the defect account for only 1.2% of our wrong answers on anomalous images; in the remaining cases at least one defect token is kept, and 78% of those errors are also observed with the full input.
+      </p>
+    </div>
+
+    <div class="carousel qualitative-carousel-2" data-group="qual2" style="margin-top: 24px;">
+      <div class="item has-text-centered is-active">
+        <img src="./static/images/qual_retention.png">
+        <div class="carousel-caption">
+          <p class="caption-title">Adaptive Retention Across Defect Sizes</p>
+          <p class="caption-text">
+            🌟 The retention ratio is given below each query image, and the fraction below our tokens is the number of defect tokens kept out of all defect tokens. Larger defects tend to receive larger budgets.
+          </p>
+        </div>
+      </div>
+
+      <div class="item has-text-centered">
+        <img src="./static/images/qual_failure.png">
+        <div class="carousel-caption">
+          <p class="caption-title">Failure Cases</p>
+          <p class="caption-text">
+            ⚠️ Three anomalous images on which our method answers that there is no defect. On the fryum and the drink bottle, the kept tokens lie on the textured background and the label, which the normal memory does not fully cover, and the full input also misses these small defects. On the bottle, a large defect covering 17% of the query tokens exceeds what the 25% cap can keep.
+          </p>
+        </div>
+      </div>
+    </div>
+
+    <div class="carousel-pagination" data-group="qual2">
+      <button class="page-btn is-active" data-index="0">1</button>
+      <button class="page-btn" data-index="1">2</button>
+    </div>
+  </div>
+</section>
+
+
+<section class="section" id="BibTeX">
+  <div class="container is-max-desktop">
+    <div class="content" style="padding-left: 0; padding-right: 0;">
+      <h2 class="title" style="display: flex; align-items: center; justify-content: flex-start; gap: 4px; margin-bottom: 0.75rem; padding-left: 0rem;">
+        <img src="./static/images/Loader%20cat.gif" style="height:3em; margin-left: -1em;">
+        <span>BibTeX</span>
+      </h2>
+
+      <p style="margin-left: 0;">If you find our work useful, please consider citing:</p>
+
+      <div class="bibtex">
+        <div class="bibtex-bar">
+          <span class="bibtex-label">BibTeX</span>
+          <span class="soon-pill">Coming soon</span>
+        </div>
+        <pre class="bibtex-body"><code>The BibTeX entry will be available here soon.</code></pre>
+      </div>
+    </div>
+  </div>
+</section>
+
+
+<script>
+  document.addEventListener('DOMContentLoaded', function () {
+    function setupSimpleCarousel(group, intervalMs) {
+      const carousel = document.querySelector('.carousel[data-group="' + group + '"]');
+      const pagination = document.querySelector('.carousel-pagination[data-group="' + group + '"]');
+      if (!carousel || !pagination) return;
+
+      const items = carousel.querySelectorAll('.item');
+      const buttons = pagination.querySelectorAll('.page-btn');
+      if (!items.length) return;
+
+      let currentIndex = 0;
+      let timer = null;
+
+      function updateView(index) {
+        currentIndex = (index + items.length) % items.length;
+
+        items.forEach((item, i) => {
+          item.classList.toggle('is-active', i === currentIndex);
+        });
+
+        buttons.forEach((btn, i) => {
+          btn.classList.toggle('is-active', i === currentIndex);
+        });
+      }
+
+      function nextSlide() {
+        updateView(currentIndex + 1);
+      }
+
+      function startAuto() {
+        stopAuto();
+        timer = setInterval(nextSlide, intervalMs);
+      }
+
+      function stopAuto() {
+        if (timer) {
+          clearInterval(timer);
+          timer = null;
+        }
+      }
+
+      buttons.forEach((btn) => {
+        btn.addEventListener('click', function () {
+          const index = parseInt(this.dataset.index, 10);
+          updateView(index);
+          startAuto();
+        });
+      });
+
+      carousel.addEventListener('mouseenter', stopAuto);
+      carousel.addEventListener('mouseleave', startAuto);
+
+      updateView(0);
+      startAuto();
+    }
+
+    setupSimpleCarousel('results', 7000);
+    setupSimpleCarousel('analysis', 7000);
+    setupSimpleCarousel('qual1', 8000);
+    setupSimpleCarousel('qual2', 8000);
+  });
+</script>
+</body>
+</html>
